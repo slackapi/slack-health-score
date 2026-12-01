@@ -1,9 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: "npm"
-    directories:
-      - "/"
-      - "/.api/apis/codecov"
+    directory: "/"
     schedule:
       interval: "monthly"
     versioning-strategy: increase
