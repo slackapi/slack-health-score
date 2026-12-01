@@ -29,7 +29,7 @@
     "prepare": "tsup"
   },
   "dependencies": {
-    "@readme/api-core": "^7.0.3"
+    "@readme/api-core": "^8.0.0"
   },
   "devDependencies": {
     "tsup": "^9.0.0",
