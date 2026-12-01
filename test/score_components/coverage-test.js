@@ -83,7 +83,7 @@ describe('score component: code coverage', () => {
       assert.strictEqual(res, 42);
     });
 
-    it('should retry fetching with configured delay', async () => {
+    it('should retry fetching with configured delay', async (t) => {
       mockCore.getInput.mock.mockImplementation((key) => {
         const inputs = {
           codecov_token: 'abcd1234',
@@ -101,20 +101,14 @@ describe('score component: code coverage', () => {
         return Promise.resolve({ data: { totals: { misses: 42 } } });
       });
 
-      const startTime = performance.now();
+      const setTimeout = t.mock.method(globalThis, 'setTimeout', (callback) =>
+        callback(),
+      );
       const res = await cov(mockCore, mockGithub, mockCodecov, mockGetSHA);
-      const endTime = performance.now();
       assert.equal(res, 42);
       assert.equal(mockCodecov.repos_commits_retrieve.mock.callCount(), 2);
-      const timeTaken = endTime - startTime;
-      assert.ok(
-        timeTaken >= 10,
-        `Expected at least 10ms delay, got ${timeTaken}ms`,
-      );
-      assert.ok(
-        timeTaken < 100,
-        `Expected less than 100ms, got ${timeTaken}ms`,
-      );
+      assert.equal(setTimeout.mock.callCount(), 1);
+      assert.equal(setTimeout.mock.calls[0].arguments[1], 10);
     });
 
     it('should retry fetching not exceeding configured attempts', async () => {
