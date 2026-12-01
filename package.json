@@ -41,5 +41,8 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@vercel/ncc": "^0.45.0"
-  }
+  },
+  "workspaces": [
+    ".api/apis/codecov"
+  ]
 }
