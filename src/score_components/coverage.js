@@ -2,14 +2,14 @@
  * @description Retrieves code coverage data from Codecov API
  * @param {import('@actions/core')} core `@actions/core` GitHub Actions core helper utility
  * @param {import('@actions/github')} github `@actions/github` GitHub Actions core helper utility
- * @param {import('@api/codecov')} codecov Codecov API client
+ * @param {typeof globalThis.fetch} fetch Fetch function for Codecov API requests
  * @param {import('../get-sha.js')} getSHA Function to get commit SHA
  * @returns {Promise<number>} Number of uncovered lines of code, or 0 in the case of no codecov token specified
  */
 export default async function retrieveCodeCoverage(
   core,
   github,
-  codecov,
+  fetch,
   getSHA,
 ) {
   // See if we can get a coverage overview for this commit from codecov
@@ -28,23 +28,22 @@ export default async function retrieveCodeCoverage(
 
   if (codecovToken) {
     const ctx = github.context;
-    codecov.auth(codecovToken);
     const sha = getSHA(core, github);
+    const url = `https://api.codecov.io/api/v2/github/${encodeURIComponent(ctx.repo.owner)}/repos/${encodeURIComponent(ctx.repo.repo)}/commits/${encodeURIComponent(sha)}/`;
     while (attempts <= maxAttempts) {
       try {
         core.info('Pinging codecov API for coverage data...');
-        const coverage = await codecov.repos_commits_retrieve({
-          service: 'github',
-          owner_username: ctx.repo.owner,
-          repo_name: ctx.repo.repo,
-          commitid: sha,
+        const response = await fetch(url, {
+          headers: { Authorization: `Bearer ${codecovToken}` },
         });
-        core.debug(
-          `codecov api response: ${JSON.stringify(coverage, null, 2)}`,
-        );
-        if (coverage?.data) {
-          if (coverage.data.totals?.misses) {
-            misses = coverage.data.totals.misses;
+        if (!response.ok) {
+          throw new Error(`Codecov API responded with ${response.status}`);
+        }
+        const commit = await response.json();
+        core.debug(`codecov api response: ${JSON.stringify(commit, null, 2)}`);
+        if (commit) {
+          if (commit.totals?.misses) {
+            misses = commit.totals.misses;
             core.info(`${misses} uncovered lines according to codecov`);
             break;
           }
