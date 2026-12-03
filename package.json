@@ -1,16 +1,23 @@
 {
   "name": "slack-health-score",
   "version": "0.2.1",
+  "private": true,
   "description": "A rough health score reporter",
   "type": "module",
   "main": "dist/index.js",
+  "files": [
+    "action.yml",
+    "dist/"
+  ],
   "scripts": {
     "build": "ncc build src/index.js -o dist --license licenses.txt --source-map",
+    "changeset": "npx @changesets/cli",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "local": "act public --eventpath .github/workflows/local/event.json --secret-file .github/workflows/local/.env --platform ubuntu-latest=node:24",
     "test": "npm run lint && npm run test:node",
-    "test:node": "node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=test/coverage.txt test/*-test.js test/**/*-test.js"
+    "test:node": "node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=test/coverage.txt test/*-test.js test/**/*-test.js",
+    "version": "npm run changeset version && npm install"
   },
   "repository": {
     "type": "git",
@@ -40,6 +47,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
+    "@changesets/cli": "^3.1.0",
     "@vercel/ncc": "^0.45.0"
   },
   "workspaces": [

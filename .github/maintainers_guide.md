@@ -28,24 +28,31 @@ Actions that run the integration tests on PRs from a fork will require approval 
 These checks use stored secrets so the changes should be reviewed before approving the workflow to
 avoid accidently leaking tokens!
 
-### Releasing
+### Changesets
 
-1. Look at the issues merged since the last release and consult the contributors to the next version to release. It must follow [semantic versioning](https://semver.org/).
-2. Create a new branch from `main` name it the release version (example: `v0.1.1`)
-   1. Update the `"version"` field in `package.json`.
-   2. Update all references to versions in the `README.md` to refer to the latest release.
-   3. Run all tests using `npm test` to make sure the tests pass.
-3. Commit the changes and open a Pull Request to merge your release branch into `main`.
-4. Create a GitHub Release:
-   1. `Draft a new release` from the [release page](https://github.com/slackapi/slack-health-score/releases).
-   2. Check the "Publish this Action to the GitHub Marketplace" checkbox.
-   3. Leave the default settings for this project.
-   4. Input a manual tag in the "Choose a tag" input that matches the version in `package.json`; click the "Create a new tag" button under the input. (this will not immediately create a tag, but only once you are doing creating the release)
-   5. Manually select the previous latest tag in the "Previous tag" dropdown, then click "Generate release notes" and review them: make sure they make sense for a consumer of the Action.
-   6. Release title should be automatically populated to match the new tag name. (example: `v0.1.1`)
-   7. Check the `Set as the latest release` box.
-   8. Click "Publish release". This will trigger the `publish.yml` GitHub workflow, which, once complete, will also overwrite the major, minor and patch tags of this project
-5. Notify the appropriate channels of the release.
+This project uses [Changesets](https://github.com/changesets/changesets) to track changes and automate releases.
+
+Each changeset describes a change to the package and its [semver](https://semver.org/) impact, and a new changeset should be added when updating the package with some change that affects consumers:
+
+```sh
+npm run changeset
+```
+
+Updates to documentation, tests, or CI might not require new entries.
+
+When a PR containing changesets is merged to `main`, a different PR is opened or updated using [changesets/action](https://github.com/changesets/action) which consumes the pending changesets, bumps the package version, and updates the `CHANGELOG` in preparation to release.
+
+### Releases
+
+New versions are published when the release PR created from changesets is merged and the publish workflow is approved. Follow these steps to build confidence:
+
+1. **Check GitHub Milestones**: Before merging the release PR please check the relevant [Milestones](https://github.com/slackapi/slack-health-score/milestones). If issues or pull requests are still open either decide to postpone the release or save those changes for a future update.
+
+2. **Review the release PR**: Verify that the version bump matches expectations, `CHANGELOG` entries are clear, and CI checks pass.
+
+3. **Merge and approve**: Merge the release PR, then approve the publish workflow to release the action. Update the [release](https://github.com/slackapi/slack-health-score/releases) to share to the [marketplace](https://github.com/marketplace/actions/slack-health-score).
+
+4. **Update Milestones**: Close the relevant [Milestones](https://github.com/slackapi/slack-health-score/milestones) and rename these to match the released version. Open a new Milestone for the next version.
 
 ## Workflow
 
