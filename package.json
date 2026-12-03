@@ -42,15 +42,11 @@
   "homepage": "https://github.com/slackapi/slack-health-score#readme",
   "dependencies": {
     "@actions/core": "^3.0.1",
-    "@actions/github": "^9.1.1",
-    "@api/codecov": "file:.api/apis/codecov"
+    "@actions/github": "^9.1.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@changesets/cli": "^3.1.0",
     "@vercel/ncc": "^0.45.0"
-  },
-  "workspaces": [
-    ".api/apis/codecov"
-  ]
+  }
 }

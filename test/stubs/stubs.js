@@ -35,15 +35,9 @@ export class Mock {
       })),
     };
 
-    this.codecov = {
-      auth: mock.fn(),
-      repos_commits_retrieve: mock.fn(() => {
-        if (this.codecov._resolves !== undefined) {
-          return Promise.resolve(this.codecov._resolves);
-        }
-        return Promise.resolve({ data: {} });
-      }),
-    };
+    this.fetch = mock.fn(() =>
+      Promise.resolve({ ok: true, json: () => Promise.resolve({}) }),
+    );
 
     this.childProcess = {
       execSync: mock.fn(() => this.childProcess._returns ?? ''),
@@ -59,7 +53,7 @@ export class Mock {
     this._coverageReturns = 0;
 
     this.deps = {
-      codecov: this.codecov,
+      fetch: this.fetch,
       getSHA: mock.fn(() => 'abc123'),
       childProcess: this.childProcess,
       fs: this.fs,
@@ -84,9 +78,7 @@ export class Mock {
     this.core.setOutput.mock.resetCalls();
     this.core.warning.mock.resetCalls();
     this.github.getOctokit.mock.resetCalls();
-    this.codecov.auth.mock.resetCalls();
-    this.codecov.repos_commits_retrieve.mock.resetCalls();
-    this.codecov._resolves = undefined;
+    this.fetch.mock.resetCalls();
     this.childProcess.execSync.mock.resetCalls();
     this.childProcess._returns = '';
     this.fs.existsSync.mock.resetCalls();

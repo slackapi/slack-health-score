@@ -5,7 +5,7 @@ import findProblematicComments from './score_components/find-problematic-comment
 
 /**
  * @typedef {object} HealthScoreDeps
- * @property {import('@api/codecov')} codecov Codecov API client
+ * @property {typeof globalThis.fetch} fetch Fetch function for Codecov API requests
  * @property {import('./get-sha.js')} getSHA Function to get commit SHA
  * @property {import('node:child_process')} childProcess Node.js child_process module
  * @property {import('node:fs')} fs Node.js fs module
@@ -30,7 +30,7 @@ const hs = {
     const excludes = parseYamlArray(excludeInput);
 
     let com = '';
-    const misses = await hs.coverage(core, github, deps.codecov, deps.getSHA); // uncovered LoC
+    const misses = await hs.coverage(core, github, deps.fetch, deps.getSHA); // uncovered LoC
     if (extensions.length === 0) {
       core.error('Extensions not specified');
     } else {
