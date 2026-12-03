@@ -27,9 +27,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          cache: npm
-          cache-dependency-path: package-lock.json
           node-version-file: .nvmrc
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci --ignore-scripts --verbose
@@ -59,7 +58,7 @@ jobs:
 
   build:
     name: Build
-    if: needs.changelog.outputs.hasChangesets == 'false' && needs.changelog.outputs.releaseExists == 'false'
+    if: github.ref == 'refs/heads/main' && needs.changelog.outputs.hasChangesets == 'false' && needs.changelog.outputs.releaseExists == 'false'
     runs-on: ubuntu-latest
     needs: changelog
     permissions:
@@ -73,9 +72,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          cache: npm
-          cache-dependency-path: package-lock.json
           node-version-file: .nvmrc
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci --verbose
@@ -99,7 +97,7 @@ jobs:
       releaseExists: ${{ steps.check.outputs.exists }}
       version: ${{ steps.version.outputs.version }}
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Gather credentials
         id: credentials
