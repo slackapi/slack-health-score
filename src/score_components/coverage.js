@@ -37,7 +37,9 @@ export default async function retrieveCodeCoverage(
           headers: { Authorization: `Bearer ${codecovToken}` },
         });
         if (!response.ok) {
-          throw new Error(`Codecov API responded with ${response.status}`);
+          throw new Error(
+            `Codecov API responded with ${response.status}: ${await response.text()}`,
+          );
         }
         const commit = await response.json();
         core.debug(`codecov api response: ${JSON.stringify(commit, null, 2)}`);

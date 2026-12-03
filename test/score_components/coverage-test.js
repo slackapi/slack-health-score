@@ -71,7 +71,11 @@ describe('score component: code coverage', () => {
       return '';
     });
     mockFetch.mock.mockImplementation(() =>
-      Promise.resolve({ ok: false, status: 401 }),
+      Promise.resolve({
+        ok: false,
+        status: 401,
+        text: () => Promise.resolve('{"detail":"Invalid token."}'),
+      }),
     );
     const res = await cov(mockCore, mockGithub, mockFetch, mockGetSHA);
     assert.equal(res, 0);
@@ -81,6 +85,41 @@ describe('score component: code coverage', () => {
         (c) => c.arguments[0] === 'Failed to retrieve codecov commits',
       ),
     );
+    assert.ok(
+      mockCore.error.mock.calls.some(
+        (c) =>
+          c.arguments[0]?.message ===
+          'Codecov API responded with 401: {"detail":"Invalid token."}',
+      ),
+    );
+  });
+
+  it('should return 0 without logging the token when the codecov API request rejects', async () => {
+    mockCore.getInput.mock.mockImplementation((key) => {
+      if (key === 'codecov_token') return 'example-codecov-token';
+      return '';
+    });
+    mockFetch.mock.mockImplementation(() =>
+      Promise.reject(new TypeError('fetch failed')),
+    );
+    const res = await cov(mockCore, mockGithub, mockFetch, mockGetSHA);
+    assert.equal(res, 0);
+    assert.equal(mockFetch.mock.callCount(), 1);
+    assert.ok(
+      mockCore.error.mock.calls.some(
+        (c) => c.arguments[0] === 'Failed to retrieve codecov commits',
+      ),
+    );
+    const logged = [
+      mockCore.debug,
+      mockCore.error,
+      mockCore.info,
+      mockCore.warning,
+    ]
+      .flatMap((fn) => fn.mock.calls.flatMap((c) => c.arguments))
+      .map((arg) => (arg instanceof Error ? `${arg.stack}` : String(arg)))
+      .join('\n');
+    assert.ok(!logged.includes('example-codecov-token'));
   });
 
   describe('retry, delay and timeout-error behaviour/inputs', () => {
