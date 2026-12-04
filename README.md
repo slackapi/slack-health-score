@@ -1,4 +1,4 @@
-# slack-health-score
+# Slack Health Score
 
 [![codecov](https://codecov.io/gh/slackapi/slack-health-score/graph/badge.svg?token=WS6IJ61GUU)](https://codecov.io/gh/slackapi/slack-health-score)
 
