@@ -4,4 +4,4 @@
 
 ### Patch Changes
 
-- c16a48e: refactor: request code coverage from the codecov api with fetch
+- c16a48e: Request code coverage from the Codecov API with `fetch` instead of a generated client
