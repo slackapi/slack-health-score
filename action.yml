@@ -1,4 +1,4 @@
-name: "slack-health-score"
+name: "The Slack Health Score"
 description: "Report some code quality heuristics as defined by Slack Engineering"
 inputs:
   extension:
