@@ -171,7 +171,7 @@ jobs:
 
       - name: Create GitHub release
         if: steps.check.outputs.exists == 'false'
-        run: gh release create "$VERSION" --target "$SHA" --title "slack-health-score $VERSION" --notes-file RELEASE.md
+        run: gh release create "$VERSION" --target "$SHA" --title "Slack Health Score $VERSION" --notes-file RELEASE.md
         env:
           VERSION: ${{ steps.version.outputs.version }}
           SHA: ${{ steps.release.outputs.sha }}
@@ -193,5 +193,5 @@ jobs:
           webhook-type: webhook-trigger
           payload: |
             action_url: "https://github.com/${{ github.repository }}/releases/tag/${{ needs.publish.outputs.version }}"
-            message: "slack-health-score ${{ needs.publish.outputs.version }}"
+            message: "Slack Health Score ${{ needs.publish.outputs.version }}"
             repository: "${{ github.repository }}"
