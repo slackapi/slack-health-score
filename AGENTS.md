@@ -55,7 +55,7 @@ src/
   ├── report.js                Creates the GitHub Check with the score
   ├── get-sha.js               Finds the commit SHA for the triggering event
   ├── types.js                 JSDoc type definitions
-  ├── helpers/                 Input parsing helpers
+  ├── helpers/                 Input parsing and Check annotation helpers
   └── score_components/
       ├── coverage.js          Fetches uncovered lines from the Codecov API
       └── find-problematic-comments.js  Greps for TODO, HACK, and FIXME comments
@@ -67,7 +67,7 @@ action.yml                     Action inputs and the node24 runtime
 
 ### Key Patterns
 
-**Injected dependencies**: `src/index.js` passes `childProcess`, `fs`, `fetch`, and `getSHA` to `hs.compile` as a `deps` object, along with `@actions/core` and `@actions/github`. Tests replace each of these with the mocks in `test/stubs/stubs.js`. A new external call should come in through `deps` rather than an import, so tests can mock it.
+**Injected dependencies**: `src/index.js` passes `childProcess`, `fs`, `fetch`, and `getSHA` to `hs.compile` as a `deps` object, along with `@actions/core` and `@actions/github`. Tests replace each of these with mocks. A new external call should come in through `deps` rather than an import, so tests can mock it.
 
 **JSDoc types**: The source is plain JavaScript (ES modules) with JSDoc `@param`, `@returns`, and `@typedef` annotations. Keep them on new functions.
 
@@ -75,7 +75,7 @@ action.yml                     Action inputs and the node24 runtime
 
 - Tests use the Node.js built-in test runner (`node:test`) and `node:assert`.
 - Test files are named `*-test.js` and live in `test/`, mirroring the `src/` folder they cover.
-- Call `mocks.reset()` in `beforeEach`, and set action inputs through `mocks.inputs`.
+- `test/health-score-test.js` uses the shared mocks: it calls `mocks.reset()` in `beforeEach` and sets action inputs through `mocks.inputs`. The component tests build their own local mocks.
 
 ## Code Style
 
@@ -100,5 +100,5 @@ Changes that affect people using the action include a changeset from `npm run ch
 - `codecov.yml` - Codecov coverage thresholds
 - `.changeset/` - Pending changesets and their configuration
 - `.github/workflows/test.yml` - Lint, unit tests, coverage upload, and the self health score
-- `.github/workflows/publish.yml` - Release PRs, builds, and publishing
+- `.github/workflows/release.yml` - Release PRs, builds, and publishing
 - `.github/maintainers_guide.md` - Release steps and issue labels
