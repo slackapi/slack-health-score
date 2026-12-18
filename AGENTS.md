@@ -91,7 +91,7 @@ Changes that affect people using the action include a changeset from `npm run ch
 
 - **This repo scores itself.** The `health-score` job in `.github/workflows/test.yml` runs the action on `src/`, so every new `TODO`, `HACK`, or `FIXME` comment in `src/` lowers this repo's own score.
 - **Run `npm run build` before testing the action in a workflow.** `action.yml` runs `dist/index.js`, which only exists after a build.
-- **The CI health score job needs repository secrets and `checks: write`.** GitHub withholds both from `pull_request` runs on forks, so expect that job to fail on a fork PR.
+- **The CI health score job needs repository secrets and `checks: write`.** GitHub withholds both from `pull_request` runs on forks, so on a fork PR the job passes without posting a Health Score check.
 
 ## Important Configuration Files
 
